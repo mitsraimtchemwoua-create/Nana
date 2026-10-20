@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Demande de remboursement</title>
+<style>
+  :root {
+    --bg: #f3f1f7; --card: #ffffff; --ink: #1d1626; --muted: #6a6275; --line: #dcd6e3;
+    --field: #faf9fc; --accent: #4b2a7b; --accent-2: #6d3fb0; --accent-ink: #ffffff;
+    --ok: #1c7a4b; --ok-bg: #e5f5ec; --err: #b3261e; --shadow: 0 10px 30px rgba(40,20,70,.10);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #130f19; --card: #1d1626; --ink: #f1ecf6; --muted: #a79eb3; --line: #382d45;
+      --field: #261d31; --accent: #b78ae6; --accent-2: #cfa9f5; --accent-ink: #190f24;
+      --ok: #62d69c; --ok-bg: #16301f; --err: #ff8f86; --shadow: none;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; min-height: 100vh; background: var(--bg); color: var(--ink);
+    font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    display: flex; flex-direction: column; align-items: center; padding: 28px 16px 40px;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; margin-bottom: 20px; font-weight: 700; letter-spacing: .02em; }
+  .logo { width: 38px; height: 38px; border-radius: 10px; background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: var(--accent-ink); display: grid; place-items: center; font-weight: 800; }
+  main { width: 100%; max-width: 520px; background: var(--card); border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow); overflow: hidden; }
+  .head { padding: 26px 26px 18px; border-bottom: 1px solid var(--line); }
+  h1 { font: 600 1.7rem/1.2 Georgia, "Times New Roman", serif; margin: 0 0 6px; }
+  .head p { margin: 0; color: var(--muted); }
+  .steps { display: flex; gap: 8px; margin-top: 16px; font-size: .8rem; color: var(--muted); flex-wrap: wrap; }
+  .steps span { background: var(--field); border: 1px solid var(--line); border-radius: 999px; padding: 3px 10px; }
+  form { padding: 8px 26px 26px; }
+  .field { margin-top: 18px; }
+  label { display: block; font-weight: 600; margin-bottom: 6px; font-size: .95rem; }
+  .opt { font-weight: 400; color: var(--muted); font-size: .85rem; }
+  input, select, textarea {
+    width: 100%; min-height: 48px; padding: 12px 14px; font: inherit; color: var(--ink);
+    background: var(--field); border: 1.5px solid var(--line); border-radius: 10px;
+    transition: border-color .15s, box-shadow .15s;
+  }
+  textarea { min-height: 96px; resize: vertical; }
+  input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 28%, transparent); }
+  .field.bad input, .field.bad select { border-color: var(--err); }
+  .error { display: none; color: var(--err); font-size: .85rem; margin-top: 5px; }
+  .field.bad .error { display: block; }
+  .row { display: grid; grid-template-columns: 1fr 112px; gap: 10px; }
+  .check { display: flex; gap: 10px; align-items: flex-start; margin-top: 20px; font-size: .9rem; color: var(--muted); }
+  .check input { width: 20px; height: 20px; min-height: 0; margin-top: 2px; accent-color: var(--accent); flex: none; }
+  button.send {
+    margin-top: 24px; width: 100%; min-height: 52px; font: 700 1rem inherit; font-family: inherit;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: var(--accent-ink);
+    border: 0; border-radius: 12px; cursor: pointer; transition: transform .1s, opacity .2s;
+  }
+  button.send:active { transform: scale(.99); }
+  button.send:disabled { opacity: .6; cursor: wait; }
+  button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  #globalErr { display: none; margin-top: 14px; color: var(--err); font-weight: 600; font-size: .92rem; }
+  .safe { margin-top: 14px; text-align: center; font-size: .8rem; color: var(--muted); }
+  .done { display: none; padding: 40px 26px; text-align: center; }
+  .done .tick { width: 64px; height: 64px; border-radius: 50%; background: var(--ok-bg); color: var(--ok); display: grid; place-items: center; font-size: 32px; margin: 0 auto 16px; }
+  .done h2 { font: 600 1.4rem Georgia, serif; margin: 0 0 8px; }
+  .done p { color: var(--muted); margin: 6px 0; }
+  .ref { display: inline-block; margin-top: 12px; padding: 8px 14px; border: 1px dashed var(--line); border-radius: 8px; font-weight: 700; letter-spacing: .05em; color: var(--ink); }
+  .link { margin-top: 20px; background: none; border: 0; color: var(--accent); font: inherit; font-weight: 600; cursor: pointer; text-decoration: underline; }
+  .honey { position: absolute; left: -9999px; }
+  footer { margin-top: 18px; font-size: .8rem; color: var(--muted); text-align: center; }
+  @media (max-width: 420px) { .head, form { padding-left: 18px; padding-right: 18px; } .row { grid-template-columns: 1fr 96px; } }
+</style>
+</head>
+<body>
+
+<div class="brand"><div class="logo" id="logo">B</div><span id="brandName">Ma Boutique</span></div>
+
+<main>
+  <section id="formView">
+    <div class="head">
+      <h1>Demande de remboursement</h1>
+      <p>Remplissez ce formulaire en moins d’une minute. Nous étudions votre demande et vous répondons par email.</p>
+      <div class="steps"><span>1. Votre demande</span><span>2. Étude du dossier</span><span>3. Remboursement</span></div>
+    </div>
+
+    <form id="form" novalidate>
+      <div class="field" id="f-email">
+        <label for="email">Adresse email</label>
+        <input id="email" name="email" type="email" autocomplete="email" inputmode="email" placeholder="vous@exemple.com" required>
+        <div class="error">Entrez une adresse email valide.</div>
+      </div>
+
+      <div class="field" id="f-montant">
+        <label for="montant">Montant à rembourser</label>
+        <div class="row">
+          <input id="montant" name="montant" type="number" inputmode="decimal" min="0" step="any" placeholder="Ex. 15000" required>
+          <select id="devise" name="devise" aria-label="Devise">
+            <option>FCFA</option><option>EUR</option><option>USD</option><option>CAD</option>
+          </select>
+        </div>
+        <div class="error">Entrez un montant supérieur à 0.</div>
+      </div>
+
+      <div class="field">
+        <label for="commande">Numéro de commande <span class="opt">(facultatif)</span></label>
+        <input id="commande" name="numero_commande" type="text" autocomplete="off" placeholder="Ex. CMD-1024">
+      </div>
+
+      <div class="field">
+        <label for="motif">Motif</label>
+        <select id="motif" name="motif">
+          <option>Article défectueux</option><option>Article non conforme</option>
+          <option>Erreur de montant</option><option>Commande annulée</option><option>Autre</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="details">Précisions <span class="opt">(facultatif)</span></label>
+        <textarea id="details" name="details" placeholder="Expliquez brièvement votre situation"></textarea>
+      </div>
+
+      <input class="honey" type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true">
+
+      <div class="check" id="f-ok">
+        <input id="ok" type="checkbox">
+        <label for="ok" style="font-weight:400;margin:0">J’accepte que ces informations soient utilisées pour traiter ma demande.</label>
+      </div>
+      <div class="error" id="okErr" style="display:none;color:var(--err);font-size:.85rem;margin-top:5px">Veuillez cocher cette case pour continuer.</div>
+
+      <button class="send" id="btn" type="submit">Envoyer ma demande</button>
+      <div id="globalErr" role="alert">L’envoi a échoué. Vérifiez votre connexion et réessayez.</div>
+      <p class="safe">🔒 Vos données ne sont utilisées que pour votre remboursement.</p>
+    </form>
+  </section>
+
+  <section class="done" id="doneView" aria-live="polite">
+    <div class="tick">✓</div>
+    <h2>Demande envoyée</h2>
+    <p>Merci. Nous étudions votre dossier et revenons vers vous par email.</p>
+    <div class="ref" id="refCode"></div>
+    <p style="font-size:.85rem">Conservez ce numéro de référence.</p>
+    <button class="link" id="again" type="button">Faire une autre demande</button>
+  </section>
+</main>
+
+<footer id="foot"></footer>
+
+<script>
+  // ====== À MODIFIER ======
+  var MON_EMAIL = "votre-email@exemple.com";   // email qui reçoit les demandes
+  var NOM_BOUTIQUE = "Ma Boutique";            // nom affiché en haut
+  // ========================
+
+  document.getElementById("brandName").textContent = NOM_BOUTIQUE;
+  document.getElementById("logo").textContent = NOM_BOUTIQUE.charAt(0).toUpperCase();
+  document.getElementById("foot").textContent = "© " + new Date().getFullYear() + " " + NOM_BOUTIQUE;
+
+  var form = document.getElementById("form"), btn = document.getElementById("btn");
+  var formView = document.getElementById("formView"), doneView = document.getElementById("doneView");
+  var globalErr = document.getElementById("globalErr"), okErr = document.getElementById("okErr");
+
+  function flag(id, bad) { document.getElementById(id).classList.toggle("bad", bad); return bad; }
+
+  ["email", "montant"].forEach(function (n) {
+    form[n].addEventListener("input", function () { document.getElementById("f-" + n).classList.remove("bad"); });
+  });
+
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    globalErr.style.display = "none";
+    var badEmail = flag("f-email", !form.email.checkValidity() || !form.email.value);
+    var badMontant = flag("f-montant", !(Number(form.montant.value) > 0));
+    var badOk = !document.getElementById("ok").checked;
+    okErr.style.display = badOk ? "block" : "none";
+    if (badEmail) return form.email.focus();
+    if (badMontant) return form.montant.focus();
+    if (badOk) return;
+
+    var ref = "RMB-" + Date.now().toString(36).toUpperCase().slice(-6);
+    btn.disabled = true; btn.textContent = "Envoi en cours…";
+
+    fetch("https://formsubmit.co/ajax/" + encodeURIComponent(MON_EMAIL), {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Accept": "application/json" },
+      body: JSON.stringify({
+        reference: ref,
+        email: form.email.value,
+        montant: form.montant.value + " " + form.devise.value,
+        numero_commande: form.numero_commande.value || "Non précisé",
+        motif: form.motif.value,
+        details: form.details.value || "Aucune",
+        _subject: "Remboursement " + ref + " – " + form.montant.value + " " + form.devise.value,
+        _template: "table",
+        _honey: form._honey.value
+      })
+    })
+    .then(function (r) { return r.json(); })
+    .then(function (res) {
+      if (res.success === "true" || res.success === true) {
+        document.getElementById("refCode").textContent = ref;
+        formView.style.display = "none"; doneView.style.display = "block";
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      } else { throw new Error("fail"); }
+    })
+    .catch(function () { globalErr.style.display = "block"; })
+    .finally(function () { btn.disabled = false; btn.textContent = "Envoyer ma demande"; });
+  });
+
+  document.getElementById("again").addEventListener("click", function () {
+    form.reset(); doneView.style.display = "none"; formView.style.display = "block";
+  });
+</script>
+</body>
+</html>
