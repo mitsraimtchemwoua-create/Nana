@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#4f46e5">
+  <title>NanaDrop — Transfert AirDrop entre navigateurs</title>
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="hero">
+    <div class="hero-content">
+      <div class="brand"><span class="brand-mark">N</span><span>NanaDrop</span></div>
+      <h1>Vos fichiers passent d’un appareil à l’autre, simplement.</h1>
+      <p>Une alternative web à AirDrop : un code de session, une connexion directe et aucun compte.</p>
+      <span id="connectionBadge" class="badge">Hors ligne</span>
+    </div>
+  </header>
+
+  <main>
+    <section class="card">
+      <div class="section-heading"><span class="step">1</span><h2>Rejoindre une session</h2></div>
+      <label for="roomCode">Code de session à 6 chiffres</label>
+      <div class="code-row">
+        <input id="roomCode" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="123456" autocomplete="off">
+        <button id="createSession" class="secondary" type="button">Créer</button>
+        <button id="joinSession" type="button">Rejoindre</button>
+      </div>
+      <p id="sessionCode" class="session-code"></p>
+      <button id="leaveSession" class="text-button" type="button" disabled>Quitter la session</button>
+    </section>
+
+    <section class="card">
+      <div class="section-heading"><span class="step">2</span><h2>Transférer des fichiers</h2></div>
+      <p class="muted">Les deux appareils peuvent envoyer et recevoir des fichiers une fois connectés.</p>
+      <button id="directoryButton" class="secondary full-width" type="button">Choisir un dossier de réception</button>
+      <p id="directoryName" class="muted small">Sans dossier choisi, les fichiers sont téléchargés automatiquement.</p>
+      <input id="fileInput" type="file" multiple hidden>
+      <div class="button-row">
+        <button id="chooseFiles" class="secondary" type="button">Choisir des fichiers</button>
+        <button id="sendFiles" type="button" disabled>Envoyer</button>
+      </div>
+      <progress id="progress" max="1000" value="0"></progress>
+      <p id="progressText" class="muted small">Aucun transfert en cours.</p>
+    </section>
+
+    <section class="card status-card">
+      <h2>Activité</h2>
+      <p id="statusMessage" class="status-message" aria-live="polite">Créez une session ou rejoignez-en une avec un code.</p>
+      <div id="log" class="log" aria-live="polite"></div>
+    </section>
+  </main>
+
+  <footer>
+    <p>Le serveur local sert uniquement à échanger les informations de connexion. Les fichiers transitent directement entre les navigateurs via WebRTC.</p>
+  </footer>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
